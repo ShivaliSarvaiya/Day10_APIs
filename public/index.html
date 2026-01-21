@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message Board</title>
+</head>
+<body>
+
+<h1>Message Board</h1>
+<p><a href="form.html">Add New Message</a></p>
+
+<table border="1" cellpadding="10">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Message</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="dataTable"></tbody>
+</table>
+
+<script>
+async function loadMessages() {
+    const response = await fetch('/api/messages');
+    const data = await response.json();
+
+    const tableBody = document.getElementById('dataTable');
+    tableBody.innerHTML = '';
+
+    data.forEach((item, index) => {
+        const rowHtml = `
+            <tr>
+                <td>${item.name}</td>
+                <td>${item.message}</td>
+                <td>
+                    <button onclick="deleteMessage(${index})">Delete</button>
+                </td>
+            </tr>
+        `;
+        tableBody.innerHTML += rowHtml;
+    });
+}
+
+async function deleteMessage(index) {
+    console.log("Delete clicked:", index); // confirm click works
+
+    const response = await fetch(`/api/messages/${index}`, {
+        method: 'DELETE'
+    });
+
+    if (response.ok) {
+        console.log(`Message ${index} deleted`);
+        loadMessages();
+    } else {
+        console.error('Failed to delete message');
+    }
+}
+
+// Load messages on page load
+loadMessages();
+</script>
+
+</body>
+</html>
